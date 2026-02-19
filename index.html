@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#6366f1">
+    <title>Meu Treino</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #000000;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 120, 0, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 90, 0, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(255, 140, 0, 0.05) 0%, transparent 50%);
+            z-index: -1;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(5deg); }
+            66% { transform: translate(-20px, 20px) rotate(-5deg); }
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .card {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 120, 0, 0.2);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 
+                0 8px 32px 0 rgba(0, 0, 0, 0.6),
+                0 0 40px rgba(255, 120, 0, 0.05),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.03);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(20, 20, 20, 0.6);
+            backdrop-filter: blur(10px);
+            color: rgba(255, 255, 255, 0.6);
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            background: rgba(30, 30, 30, 0.7);
+            border-color: rgba(255, 120, 0, 0.3);
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .tab-btn.active {
+            background: rgba(255, 120, 0, 0.15);
+            backdrop-filter: blur(10px);
+            color: #ff7800;
+            border-color: rgba(255, 120, 0, 0.5);
+            box-shadow: 
+                0 0 20px rgba(255, 120, 0, 0.2),
+                inset 0 1px 0 rgba(255, 120, 0, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid rgba(255, 120, 0, 0.3);
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, rgba(255, 120, 0, 0.2) 0%, rgba(255, 90, 0, 0.15) 100%);
+            backdrop-filter: blur(10px);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, rgba(255, 120, 0, 0.3) 0%, rgba(255, 90, 0, 0.25) 100%);
+            transform: translateY(-2px);
+            box-shadow: 
+                0 6px 20px rgba(0, 0, 0, 0.4),
+                0 0 30px rgba(255, 120, 0, 0.3);
+            border-color: rgba(255, 120, 0, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #10b981;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #059669;
+        }
+
+        .routine-card {
+            background: linear-gradient(135deg, rgba(255, 120, 0, 0.25) 0%, rgba(255, 80, 0, 0.2) 100%);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 120, 0, 0.4);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                0 0 20px rgba(255, 120, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .routine-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 
+                0 12px 40px rgba(0, 0, 0, 0.5),
+                0 0 50px rgba(255, 120, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 120, 0, 0.7);
+            background: linear-gradient(135deg, rgba(255, 120, 0, 0.35) 0%, rgba(255, 80, 0, 0.3) 100%);
+        }
+
+        .routine-name {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .routine-info {
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(15, 15, 15, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: rgba(255, 120, 0, 0.6);
+            background: rgba(20, 20, 20, 0.7);
+            box-shadow: 
+                0 0 0 3px rgba(255, 120, 0, 0.1),
+                0 0 20px rgba(255, 120, 0, 0.2);
+        }
+
+        .exercise-field {
+            background: rgba(20, 20, 20, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .exercise-field:hover {
+            background: rgba(25, 25, 25, 0.6);
+            border-color: rgba(255, 120, 0, 0.3);
+        }
+
+        .exercise-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 50px;
+            gap: 10px;
+            margin-top: 8px;
+            align-items: center;
+        }
+
+        .btn-small {
+            padding: 8px;
+            font-size: 1.2em;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            background: #ef4444;
+            color: white;
+            height: 42px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            padding: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 120, 0, 0.2);
+            border-radius: 24px;
+            padding: 25px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 
+                0 8px 32px 0 rgba(0, 0, 0, 0.7),
+                0 0 40px rgba(255, 120, 0, 0.1),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: white;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2em;
+            cursor: pointer;
+            color: white;
+            line-height: 1;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(15, 15, 15, 0.6);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 120, 0, 0.2);
+            padding: 20px;
+            border-radius: 16px;
+            color: white;
+            text-align: center;
+            box-shadow: 
+                0 4px 20px rgba(0, 0, 0, 0.4),
+                0 0 20px rgba(255, 120, 0, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.03);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 120, 0, 0.4);
+            box-shadow: 
+                0 6px 25px rgba(0, 0, 0, 0.5),
+                0 0 30px rgba(255, 120, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .workout-session {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: rgba(20, 20, 20, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+        }
+
+        .session-header {
+            font-weight: 700;
+            color: #ff7800;
+            margin-bottom: 10px;
+        }
+
+        .exercise-log {
+            padding: 10px;
+            background: rgba(20, 20, 20, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .exercise-log:hover {
+            background: rgba(25, 25, 25, 0.7);
+            border-color: rgba(255, 120, 0, 0.3);
+        }
+
+        .exercise-log-name {
+            font-weight: 600;
+            color: white;
+        }
+
+        .exercise-log-details {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.85em;
+        }
+
+        .exercise-log-weight {
+            font-weight: 700;
+            color: #ff7800;
+            font-size: 1.2em;
+        }
+
+        .weight-input {
+            width: 80px;
+            padding: 10px;
+            text-align: center;
+            font-weight: 700;
+            border: 2px solid rgba(255, 120, 0, 0.5);
+        }
+
+        .manage-card {
+            background: rgba(20, 20, 20, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .manage-card:hover {
+            background: rgba(25, 25, 25, 0.6);
+            border-color: rgba(255, 120, 0, 0.3);
+        }
+
+        .manage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .manage-title {
+            font-weight: 700;
+            color: white;
+            font-size: 1.1em;
+        }
+
+        .manage-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-edit {
+            padding: 6px 12px;
+            background: #f59e0b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .btn-del {
+            padding: 6px 12px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        @media (max-width: 480px) {
+            .routine-name {
+                font-size: 1.2em;
+            }
+            .header h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Meu Treino</h1>
+            <p>Fichas de treino e evolução</p>
+        </div>
+
+        <div class="card">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="train">Treinar</button>
+                <button class="tab-btn" data-tab="routines">Fichas</button>
+                <button class="tab-btn" data-tab="history">Histórico</button>
+            </div>
+
+            <div id="train" class="tab-content active">
+                <div id="train-list"></div>
+            </div>
+
+            <div id="routines" class="tab-content">
+                <button class="btn" id="new-routine-btn">+ Nova Ficha</button>
+                <div id="routines-list" style="margin-top: 20px;"></div>
+            </div>
+
+            <div id="history" class="tab-content">
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-workouts">0</div>
+                        <div class="stat-label">Treinos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-exercises">0</div>
+                        <div class="stat-label">Exercícios</div>
+                    </div>
+                </div>
+                <div id="history-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Criar Ficha -->
+    <div id="routine-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Nova Ficha</h2>
+                <button class="close-btn" id="close-modal">&times;</button>
+            </div>
+
+            <div class="form-group">
+                <label>Nome da Ficha</label>
+                <input type="text" id="routine-name" placeholder="Ex: Treino A - Peito/Tríceps">
+            </div>
+
+            <div class="form-group">
+                <label>Descrição (opcional)</label>
+                <input type="text" id="routine-desc" placeholder="Ex: Segunda e Quinta">
+            </div>
+
+            <div class="form-group">
+                <label>Exercícios</label>
+                <div id="exercises-list"></div>
+                <button class="btn btn-secondary" id="add-exercise-btn">+ Adicionar Exercício</button>
+            </div>
+
+            <button class="btn" id="save-routine-btn">Salvar Ficha</button>
+        </div>
+    </div>
+
+    <!-- Modal Treinar -->
+    <div id="workout-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="workout-title">Treino</h2>
+                <button class="close-btn" id="close-workout">&times;</button>
+            </div>
+            <div id="workout-list"></div>
+            <button class="btn" id="finish-workout-btn">✓ Finalizar Treino</button>
+        </div>
+    </div>
+
+    <!-- Modal Confirmação Deletar -->
+    <div id="confirm-delete-modal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Confirmar</h2>
+                <button class="close-btn" id="close-confirm">&times;</button>
+            </div>
+            <p style="color: white; margin-bottom: 20px;">Tem certeza que deseja deletar esta ficha?</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button class="btn" id="cancel-delete-btn" style="background: #6b7280;">Cancelar</button>
+                <button class="btn" id="confirm-delete-btn" style="background: #ef4444;">Deletar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estado
+        let routines = JSON.parse(localStorage.getItem('routines') || '[]');
+        let history = JSON.parse(localStorage.getItem('history') || '[]');
+        let editingId = null;
+        let currentRoutineId = null;
+        let deleteRoutineId = null;
+
+        // Elementos
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const routineModal = document.getElementById('routine-modal');
+        const workoutModal = document.getElementById('workout-modal');
+        const confirmDeleteModal = document.getElementById('confirm-delete-modal');
+        
+        // Tabs
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+                tabBtns.forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(tab).classList.add('active');
+                
+                if (tab === 'train') renderTrainList();
+                if (tab === 'routines') renderRoutinesList();
+                if (tab === 'history') renderHistory();
+            });
+        });
+
+        // Modal controles
+        document.getElementById('new-routine-btn').addEventListener('click', () => {
+            editingId = null;
+            document.querySelector('.modal-title').textContent = 'Nova Ficha';
+            document.getElementById('routine-name').value = '';
+            document.getElementById('routine-desc').value = '';
+            document.getElementById('exercises-list').innerHTML = '';
+            addExerciseField();
+            addExerciseField();
+            addExerciseField();
+            routineModal.classList.add('show');
+        });
+
+        document.getElementById('close-modal').addEventListener('click', () => {
+            routineModal.classList.remove('show');
+        });
+
+        document.getElementById('close-workout').addEventListener('click', () => {
+            workoutModal.classList.remove('show');
+        });
+
+        document.getElementById('close-confirm').addEventListener('click', () => {
+            confirmDeleteModal.classList.remove('show');
+        });
+
+        document.getElementById('cancel-delete-btn').addEventListener('click', () => {
+            confirmDeleteModal.classList.remove('show');
+        });
+
+        document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+            if (deleteRoutineId !== null) {
+                routines = routines.filter(r => r.id !== deleteRoutineId);
+                localStorage.setItem('routines', JSON.stringify(routines));
+                renderRoutinesList();
+                renderTrainList();
+                confirmDeleteModal.classList.remove('show');
+                deleteRoutineId = null;
+            }
+        });
+
+        // Adicionar campo de exercício
+        function addExerciseField(name = '', sets = 3, reps = 12, weight = 0) {
+            const container = document.getElementById('exercises-list');
+            const div = document.createElement('div');
+            div.className = 'exercise-field';
+            div.innerHTML = `
+                <div style="display: flex; gap: 10px; align-items: start;">
+                    <div style="flex: 1;">
+                        <input type="text" placeholder="Nome do exercício" value="${name}" class="ex-name">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 8px;">
+                            <div>
+                                <label style="font-size: 0.75em; color: #a0b3ba; margin-bottom: 4px; display: block;">Séries</label>
+                                <input type="number" placeholder="3" value="${sets}" min="1" class="ex-sets" style="width: 100%;">
+                            </div>
+                            <div>
+                                <label style="font-size: 0.75em; color: #a0b3ba; margin-bottom: 4px; display: block;">Reps</label>
+                                <input type="number" placeholder="12" value="${reps}" min="1" class="ex-reps" style="width: 100%;">
+                            </div>
+                            <div>
+                                <label style="font-size: 0.75em; color: #a0b3ba; margin-bottom: 4px; display: block;">Peso (kg)</label>
+                                <input type="number" placeholder="0" value="${weight}" step="0.5" min="0" class="ex-weight" style="width: 100%;">
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <button type="button" onclick="moveExerciseUp(this)" style="padding: 8px 12px; background: #284A55; color: white; border: 1px solid #D46A00; border-radius: 6px; cursor: pointer; font-size: 1em;">▲</button>
+                        <button type="button" onclick="moveExerciseDown(this)" style="padding: 8px 12px; background: #284A55; color: white; border: 1px solid #D46A00; border-radius: 6px; cursor: pointer; font-size: 1em;">▼</button>
+                    </div>
+                </div>
+                <button type="button" class="btn-small" onclick="this.parentElement.remove()" style="margin-top: 10px; width: 100%;">Remover</button>
+            `;
+            container.appendChild(div);
+        }
+
+        // Mover exercício para cima
+        window.moveExerciseUp = function(btn) {
+            const field = btn.closest('.exercise-field');
+            const prev = field.previousElementSibling;
+            if (prev) {
+                field.parentNode.insertBefore(field, prev);
+            }
+        }
+
+        // Mover exercício para baixo
+        window.moveExerciseDown = function(btn) {
+            const field = btn.closest('.exercise-field');
+            const next = field.nextElementSibling;
+            if (next) {
+                field.parentNode.insertBefore(next, field);
+            }
+        }
+
+        document.getElementById('add-exercise-btn').addEventListener('click', () => {
+            addExerciseField();
+        });
+
+        // Salvar ficha
+        document.getElementById('save-routine-btn').addEventListener('click', () => {
+            const name = document.getElementById('routine-name').value.trim();
+            const desc = document.getElementById('routine-desc').value.trim();
+            
+            if (!name) {
+                alert('Digite um nome para a ficha!');
+                return;
+            }
+
+            const exercises = [];
+            document.querySelectorAll('.exercise-field').forEach(field => {
+                const exName = field.querySelector('.ex-name').value.trim();
+                const sets = parseInt(field.querySelector('.ex-sets').value);
+                const reps = parseInt(field.querySelector('.ex-reps').value);
+                const weight = parseFloat(field.querySelector('.ex-weight').value) || 0;
+                
+                if (exName && sets > 0 && reps > 0) {
+                    exercises.push({ name: exName, sets, reps, weight });
+                }
+            });
+
+            if (exercises.length === 0) {
+                alert('Adicione pelo menos um exercício!');
+                return;
+            }
+
+            const routine = {
+                id: editingId || Date.now(),
+                name,
+                description: desc,
+                exercises,
+                created: new Date().toISOString()
+            };
+
+            if (editingId) {
+                const idx = routines.findIndex(r => r.id === editingId);
+                routines[idx] = routine;
+            } else {
+                routines.push(routine);
+            }
+
+            localStorage.setItem('routines', JSON.stringify(routines));
+            routineModal.classList.remove('show');
+            renderRoutinesList();
+            renderTrainList();
+            alert('Ficha salva com sucesso!');
+        });
+
+        // Renderizar lista de treino
+        function renderTrainList() {
+            const container = document.getElementById('train-list');
+            
+            if (routines.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>Nenhuma ficha criada ainda</p></div>';
+                return;
+            }
+
+            container.innerHTML = routines.map(r => `
+                <div class="routine-card" onclick="openWorkout(${r.id})">
+                    <div class="routine-name">${r.name}</div>
+                    <div class="routine-info">${r.exercises.length} exercícios${r.description ? ' • ' + r.description : ''}</div>
+                </div>
+            `).join('');
+        }
+
+        // Renderizar lista de fichas
+        function renderRoutinesList() {
+            const container = document.getElementById('routines-list');
+            
+            if (routines.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>Nenhuma ficha criada</p></div>';
+                return;
+            }
+
+            container.innerHTML = routines.map(r => `
+                <div class="manage-card">
+                    <div class="manage-header">
+                        <div>
+                            <div class="manage-title">${r.name}</div>
+                            ${r.description ? `<div style="color: #a0b3ba; font-size: 0.9em;">${r.description}</div>` : ''}
+                        </div>
+                        <div class="manage-actions">
+                            <button class="btn-edit" onclick="editRoutine(${r.id})">Editar</button>
+                            <button class="btn-del" data-routine-id="${r.id}">Deletar</button>
+                        </div>
+                    </div>
+                    <div style="color: #a0b3ba; font-size: 0.9em; margin-top: 10px;">
+                        ${r.exercises.map(ex => `• ${ex.name} - ${ex.sets}×${ex.reps} @ ${ex.weight || 0}kg`).join('<br>')}
+                    </div>
+                </div>
+            `).join('');
+            
+            // Adicionar event listeners para botões de deletar
+            container.querySelectorAll('.btn-del').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-routine-id'));
+                    deleteRoutine(id);
+                });
+            });
+        }
+
+        // Editar ficha
+        window.editRoutine = function(id) {
+            const routine = routines.find(r => r.id === id);
+            editingId = id;
+            
+            document.querySelector('.modal-title').textContent = 'Editar Ficha';
+            document.getElementById('routine-name').value = routine.name;
+            document.getElementById('routine-desc').value = routine.description || '';
+            document.getElementById('exercises-list').innerHTML = '';
+            
+            routine.exercises.forEach(ex => {
+                addExerciseField(ex.name, ex.sets, ex.reps, ex.weight || 0);
+            });
+            
+            routineModal.classList.add('show');
+        }
+
+        // Deletar ficha
+        function deleteRoutine(id) {
+            deleteRoutineId = id;
+            confirmDeleteModal.classList.add('show');
+        }
+        window.deleteRoutine = deleteRoutine;
+
+        // Abrir treino
+        window.openWorkout = function(id) {
+            currentRoutineId = id;
+            const routine = routines.find(r => r.id === id);
+            
+            document.getElementById('workout-title').textContent = routine.name;
+            document.getElementById('workout-list').innerHTML = `
+                <div style="display: flex; justify-content: space-between; padding: 10px 15px; margin-bottom: 10px; color: #a0b3ba; font-size: 0.85em; font-weight: 600;">
+                    <div>Exercício</div>
+                    <div style="width: 80px; text-align: center;">Peso (kg)</div>
+                </div>
+            ` + routine.exercises.map((ex, i) => `
+                <div class="exercise-log">
+                    <div>
+                        <div class="exercise-log-name">${ex.name}</div>
+                        <div class="exercise-log-details">${ex.sets}×${ex.reps}</div>
+                    </div>
+                    <input type="number" class="weight-input" data-idx="${i}" step="0.5" value="${ex.weight || 0}" placeholder="kg">
+                </div>
+            `).join('');
+            
+            workoutModal.classList.add('show');
+        }
+
+        // Finalizar treino
+        document.getElementById('finish-workout-btn').addEventListener('click', () => {
+            const routine = routines.find(r => r.id === currentRoutineId);
+            const exercises = [];
+            
+            // Atualizar pesos na ficha
+            document.querySelectorAll('.weight-input').forEach(input => {
+                const idx = parseInt(input.dataset.idx);
+                const weight = parseFloat(input.value) || 0;
+                routine.exercises[idx].weight = weight;
+                exercises.push({
+                    ...routine.exercises[idx],
+                    weight
+                });
+            });
+
+            // Salvar ficha atualizada
+            const routineIdx = routines.findIndex(r => r.id === currentRoutineId);
+            routines[routineIdx] = routine;
+            localStorage.setItem('routines', JSON.stringify(routines));
+
+            // Salvar no histórico
+            const session = {
+                id: Date.now(),
+                routineId: currentRoutineId,
+                routineName: routine.name,
+                exercises,
+                date: new Date().toISOString()
+            };
+
+            history.unshift(session);
+            localStorage.setItem('history', JSON.stringify(history));
+            
+            workoutModal.classList.remove('show');
+            renderRoutinesList();
+            alert('Treino finalizado e pesos atualizados!');
+        });
+
+        // Renderizar histórico
+        function renderHistory() {
+            document.getElementById('stat-workouts').textContent = history.length;
+            document.getElementById('stat-exercises').textContent = history.reduce((sum, s) => sum + s.exercises.length, 0);
+            
+            const container = document.getElementById('history-list');
+            
+            if (history.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>Nenhum treino realizado</p></div>';
+                return;
+            }
+
+            container.innerHTML = history.map(session => {
+                const date = new Date(session.date);
+                return `
+                    <div class="workout-session">
+                        <div class="session-header">
+                            ${session.routineName} - ${date.toLocaleDateString('pt-BR')} às ${date.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}
+                        </div>
+                        ${session.exercises.map(ex => `
+                            <div class="exercise-log">
+                                <div>
+                                    <div class="exercise-log-name">${ex.name}</div>
+                                    <div class="exercise-log-details">${ex.sets}×${ex.reps}</div>
+                                </div>
+                                <div class="exercise-log-weight">${ex.weight}kg</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Inicializar
+        renderTrainList();
+    </script>
+</body>
+</html>
